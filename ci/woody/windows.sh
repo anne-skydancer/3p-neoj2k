@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
 set -eu
 sdk=/build/sysroots/windows-msvc/amd64
 target=x86_64-pc-windows-msvc
@@ -56,4 +57,4 @@ for p in sys.argv[1:]:
     if versions['GLIBC']>(2,39):sys.exit('Linux LTS direct glibc requirement exceeds 2.39: '+p)
     print('PASS: Linux LTS direct symbol limits',p)
 ENDPY
-echo 'PASS: cross-build and link only. Runtime and release packaging pending.'
+python3 -I ci/woody/bundle.py windows
