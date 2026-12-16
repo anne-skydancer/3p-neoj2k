@@ -12,7 +12,11 @@ export LDFLAGS="/libpath:$sdk/crt/lib/x86_64 /libpath:$sdk/sdk/lib/ucrt/x86_64 /
 export RCFLAGS="/I$sdk/sdk/include/um /I$sdk/sdk/include/shared /I$sdk/sdk/include/ucrt /I$sdk/crt/include"
 export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=lld-link
 export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-Clink-arg=/libpath:$sdk/crt/lib/x86_64 -Clink-arg=/libpath:$sdk/sdk/lib/ucrt/x86_64 -Clink-arg=/libpath:$sdk/sdk/lib/um/x86_64"
-set -- -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=AMD64 -DCMAKE_LINKER="$(command -v lld-link)" -DCMAKE_AR="$(command -v llvm-lib)" -DCMAKE_MT="$(command -v llvm-mt)" -DCMAKE_RC_COMPILER="$(command -v llvm-rc)" -DCMAKE_C_COMPILER_TARGET="$target" -DCMAKE_CXX_COMPILER_TARGET="$target"
+# CMake's compiler probes otherwise use Debug (/MDd) even in a Release build.
+# Keep the real link test and let LLD embed manifests in non-incremental links.
+set -- -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
+if mt=$(command -v llvm-mt); then set -- "$@" -DCMAKE_MT="$mt"; fi
+set -- "$@" -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=AMD64 -DCMAKE_LINKER="$(command -v lld-link)" -DCMAKE_AR="$(command -v llvm-lib)" -DCMAKE_RC_COMPILER="$(command -v llvm-rc)" -DCMAKE_C_COMPILER_TARGET="$target" -DCMAKE_CXX_COMPILER_TARGET="$target"
 src=neo-j2k
 pin=$(git rev-parse HEAD:neo-j2k)
 git -c submodule.neo-j2k.url=https://github.com/anne-skydancer/neo-j2k.git submodule update --init --checkout --depth 1 -- neo-j2k
